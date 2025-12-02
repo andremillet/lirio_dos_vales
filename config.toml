@@ -1,0 +1,2 @@
+[list-patients]
+action = "./target/debug/lirio_dos_vales list-patients"
