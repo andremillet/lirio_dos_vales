@@ -1,92 +1,86 @@
-# Saudador CLI - Paradigma de Ferramentas CLI Configuráveis
+# Lirio dos Vales - CLI/TUI para Gerenciamento de Pacientes
 
-Este projeto apresenta um paradigma simples para desenvolver ferramentas de linha de comando (CLI) configuráveis via arquivos TOML. Inspirado em ferramentas como `just` e `ujust`, permite definir "receitas" (comandos) em um arquivo de configuração, executando-as dinamicamente sem recompilar o código.
+Sistema modular para gerenciamento de pacientes em ambiente médico, com interface CLI para automação e TUI interativa. Comandos configuráveis via `config.toml` permitem personalização sem recompilar, facilitando integração com agentes de IA e scripts.
 
-## Paradigma
+## Funcionalidades
 
-- **Configuração Declarativa**: Comandos são definidos em `config.toml`, não no código. Adicione/edit/remova comandos editando o TOML ou importando arquivos `.command`.
-- **Execução Dinâmica**: O programa lê o config em runtime, lista opções via fzf (para seleção interativa) ou executa diretamente.
-- **Importação Modular**: Permite importar comandos de arquivos externos via `--import`, facilitando compartilhamento e organização.
-- **Extensibilidade**: Fácil adicionar novos comandos; ideal para automação, scripts pessoais ou ferramentas de equipe.
-- **Linguagens**: Implementável em Bash, Rust, Go, etc. Aqui, exemplo em Rust para performance e portabilidade.
+- **CLI Isolada**: Execute comandos diretamente no terminal (e.g., `./lirio_dos_vales --search-patient maria`).
+- **TUI Interativa**: Interface visual com chat stream, modos de comando e widgets para produtividade médica.
+- **Configuração Declarativa**: Receitas em `config.toml` encapsulam lógica de comandos (paginação, scroll, etc.).
+- **Banco de Dados**: SQLite para armazenamento de pacientes, com importação CSV.
+- **Modularidade**: Separa CLI de TUI; ideal para automação e manutenção.
 
 ## Instalação
 
-1. Baixe o executável `saudador` (ex.: de releases do repositório).
-2. Coloque `saudador` e `config.toml` no mesmo diretório.
-3. Torne executável: `chmod +x saudador`.
+1. Clone o repositório: `git clone <url>`.
+2. Build: `cargo build --release`.
+3. Inicialize DB: `./target/release/lirio_dos_vales init-db`.
+4. Execute TUI: `./target/release/lirio_dos_vales` (ou use debug build).
 
 ## Uso
 
-### Comandos Diretos
+### CLI (Terminal Isolado)
 ```bash
-./saudador ola-mundo          # Executa "ola mundo!"
-./saudador ola-nome           # Pede nome e saúda
-./saudador numeros-aleatorios # Lista 10 números aleatórios 1-30
+# Inicializar DB
+./lirio_dos_vales init-db
+
+# Listar pacientes (página 1)
+./lirio_dos_vales list-patients
+
+# Listar página específica
+./lirio_dos_vales list-patients --page 2
+
+# Pesquisar pacientes
+./lirio_dos_vales search-patient "maria"
+
+# Selecionar paciente
+./lirio_dos_vales select-patient 1
+
+# Prescrever
+./lirio_dos_vales prescribe "dipirona 500mg"
 ```
 
-### Seleção Interativa
-```bash
-./saudador --options  # Abre menu fzf para escolher comando
-```
+### TUI (Interface Visual)
+Execute sem argumentos para TUI:
+- Modos: NORMAL (comando/anotação), PROCURAR (busca), CONDUTA (prescrição).
+- Comandos: `/list-patients`, `/search-patient`, `/select`, `/prescribe`.
+- Atalhos: TAB (modo), F2 (listar), F5 (sync), ESC (clear).
+- Widgets: Tabelas para listas, cards para detalhes.
 
-### Importar Comandos
-```bash
-./saudador --import /caminho/para/arquivo.command  # Importa e adiciona ao config.toml
-```
-
-### Adicionar Novos Comandos
-Edite `config.toml` manualmente:
+### Configuração
+Edite `config.toml` para personalizar:
 ```toml
-[novo-comando]
-action = "echo 'Olá, novo comando!'"
-```
-Ou importe de arquivos `.command`:
-```bash
-./saudador --import /caminho/para/arquivo.command  # Adiciona ao config.toml após checagens
-```
-Reinicie ou recarregue o programa.
+[list-patients]
+action = "list_patients"
+page_size = 10
+enable_scroll = true
+enable_mouse_scroll = true
+max_pages = 5
 
-## Estrutura do config.toml
-
-- **Chaves**: Nomes dos comandos (ex.: `[ola-mundo]`).
-- **Campos**: 
-  - `action`: Comando shell a executar (ex.: `"echo 'texto'"`).
-
-Exemplo completo:
-```toml
-[ola-mundo]
-action = "echo 'ola mundo!'"
-
-[ola-nome]
-action = "echo 'Digite seu nome:'; read nome; echo \"ola $nome\""
-
-[numeros-aleatorios]
-action = "for i in {1..10}; do echo $((RANDOM % 30 + 1)); done"
+[search-patient]
+action = "search_patient"
+max_results = 10
+search_fields = "nome,cpf"
+enable_fuzzy = true
+auto_switch_mode = true
 ```
 
 ## Desenvolvimento
 
-### Implementação Básica
-1. Leia `config.toml` (use bibliotecas como `serde` + `toml` em Rust).
-2. Parseie em mapa de comandos.
-3. Para `--options`: Liste chaves para fzf.
-4. Para `--import`: Cheque arquivo, parseie, valide conflitos, anexe ao config.toml.
-5. Execute ação via subprocess (ex.: `sh -c action`).
+### Arquitetura
+- **main.rs**: Roteia para CLI ou TUI.
+- **cli.rs**: Define subcomandos Clap.
+- **tui.rs**: Interface Ratatui com chat stream.
+- **database.rs**: Funções SQLite.
+- **config.rs**: Carrega TOML para personalização.
 
-### Vantagens do Paradigma
-- **Manutenibilidade**: Separa lógica de configuração.
-- **Colaboração**: Equipes editam config sem código.
-- **Reusabilidade**: Padrão aplicável a qualquer CLI (builds, deploys, etc.).
-
-### Extensões Possíveis
-- Suporte a YAML/JSON.
-- Validação de config.
-- Cache de comandos.
-- Integração com shells (autocompletar).
-- Repositório de imports (semelhante a pip/cargo).
+### Extensões
+- Suporte JSON em CLI para IA.
+- Mais comandos (e.g., evoluções, exames).
+- Validação config.
+- Cache DB.
 
 ## Contribuição
-Abra issues/PRs para melhorias. Licença: MIT.
+Issues/PRs bem-vindos. Licença: MIT.
 
-Este paradigma simplifica CLIs, tornando-as mais acessíveis e poderosas. Experimente e adapte!
+Ideal para clínicas e integrações automatizadas!

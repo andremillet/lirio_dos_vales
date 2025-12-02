@@ -1,2 +1,26 @@
+# Recipe for listing patients with pagination and scroll options
 [list-patients]
-action = "./target/debug/lirio_dos_vales list-patients"
+action = "list_patients"  # Core action: calls list_patients method
+page_size = 10  # Number of patients per page (affects table size)
+enable_scroll = true  # Enables vertical scrolling in the table widget
+enable_mouse_scroll = true  # Allows mouse wheel to scroll the patient list
+max_pages = 5  # Maximum pages to prevent excessive loading; shows "Fim da lista" beyond
+
+# Recipe for searching patients with customizable search behavior
+[search-patient]
+action = "search_patient"  # Core action: calls search_patient method
+max_results = 10  # Limit results to prevent overload; displays top matches
+search_fields = "nome,cpf"  # Fields to search in (comma-separated); expands query scope
+enable_fuzzy = true  # Enables partial/fuzzy matching for better UX on typos
+auto_switch_mode = true  # If command incomplete, auto-switches to PROCURAR mode
+
+# Recipe for selecting a patient from search/list results
+[select-patient]
+action = "select_patient"  # Core action: calls select_patient method
+auto_update_header = true  # Automatically updates header to patient details after selection
+
+# Recipe for prescribing medications or actions
+[prescribe]
+action = "prescribe"  # Core action: calls prescribe method
+require_text = true  # Requires prescription text; errors if missing
+auto_switch_mode = true  # If no text, auto-switches to CONDUTA mode

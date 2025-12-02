@@ -22,5 +22,24 @@ pub enum Commands {
         csv_path: String,
     },
     /// Listar pacientes
-    ListPatients,
+    ListPatients {
+        /// Página a listar
+        #[arg(short, long, default_value = "1")]
+        page: usize,
+    },
+    /// Pesquisar pacientes
+    SearchPatient {
+        /// Consulta de busca
+        query: String,
+    },
+    /// Selecionar paciente
+    SelectPatient {
+        /// ID do paciente
+        id: usize,
+    },
+    /// Prescrever medicamento
+    Prescribe {
+        /// Texto da prescrição
+        text: String,
+    },
 }
